@@ -90,3 +90,65 @@ def get_if_stud(stud_id:str):
             detail="student not found"
         ) 
     return format_student(students)
+
+@app.put("/update_stud/{stud_id}")
+def upadte_student(stud_id:str,stud:StudentsUpdate):
+    if not ObjectId.is_valid(stud_id):
+        raise HTTPException(
+            status_code=400,
+            detail="INvalid student ID"   
+        )
+    sdata=stud.model_dump()
+    result=students_collection.update_one({"_id":ObjectId(stud_id)},
+        {"$set":sdata}
+    )
+    if result.matched_count==0:
+        raise HTTPException(
+            status_code=401,
+            detail="student not found"           
+        )
+    return {
+            "message":"succes"
+            }
+
+@app.patch("/update_stud/{student_id}")
+def patch_student(student_id: str, student:StudentsUpdate):
+
+    if not ObjectId.is_valid(student_id):
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid student ID"
+        )
+
+    existing_student = students_collection.find_one({
+        "_id": ObjectId(student_id)
+    })
+
+    if existing_student is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Student not found"
+        )
+
+    if student.name is not None:
+        students_collection.update_one(
+            {"_id": ObjectId(student_id)},
+            {"$set": {"name": student.name}}
+        )
+
+    if student.email is not None:
+        students_collection.update_one(
+            {"_id": ObjectId(student_id)},
+            {"$set": {"email": student.email}}
+        )
+
+    if student.course is not None:
+        students_collection.update_one(
+            {"_id": ObjectId(student_id)},
+            {"$set": {"course": student.course}}
+        )
+
+    return {
+        "message": "Student details updated successfully"
+    }
+

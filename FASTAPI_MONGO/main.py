@@ -152,3 +152,25 @@ def patch_student(student_id: str, student:StudentsUpdate):
         "message": "Student details updated successfully"
     }
 
+@app.delete("/del/{stud_id}")
+def delete_student(stud_id: str):
+
+    if not ObjectId.is_valid(stud_id):
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid student ID"
+        )
+
+    result = students_collection.delete_one({
+        "_id": ObjectId(stud_id)
+    })
+
+    if result.deleted_count == 0:
+        raise HTTPException(
+            status_code=404,
+            detail="Student not found"
+        )
+
+    return {
+        "message": "Student deleted successfully"
+    }
